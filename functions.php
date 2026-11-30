@@ -50,6 +50,16 @@ function simplejack_scripts() {
 		array(),
 		filemtime( get_theme_file_path( '/assets/css/pages.css' ) )
 	);
+
+	if ( is_singular( 'project' ) ) {
+		wp_enqueue_script(
+			'simplejack-project-lightbox',
+			get_theme_file_uri( '/assets/js/project-lightbox.js' ),
+			array(),
+			filemtime( get_theme_file_path( '/assets/js/project-lightbox.js' ) ),
+			true
+		);
+	}
 }
 add_action( 'wp_enqueue_scripts', 'simplejack_scripts' );
 

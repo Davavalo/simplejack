@@ -110,7 +110,8 @@ function simple_jack_create_menus() {
 			0,
 			array(
 				'menu-item-title'  => 'Work',
-				'menu-item-url'    => home_url( '/work/' ),
+				'menu-item-object' => 'project',
+				'menu-item-type'   => 'post_type_archive',
 				'menu-item-status' => 'publish',
 			)
 		);

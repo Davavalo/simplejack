@@ -125,7 +125,7 @@ if ( $current_job && $current_role && $current_location ) {
 		</p>
 
 		<div class="hero__cta">
-			<a href="/work" class="button button--primary">View the Work &rarr;</a>
+			<a href="<?php echo esc_url( get_post_type_archive_link( 'project' ) ); ?>" class="button button--primary">View the Work &rarr;</a>
 			<a href="/contact" class="button button--secondary">Get in Touch</a>
 		</div>
 

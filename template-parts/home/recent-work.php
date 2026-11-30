@@ -6,21 +6,16 @@
  */
 
 $project_query = new WP_Query(
-	array(
-		'post_type'      => 'project',
-		'posts_per_page' => 3,
-		// Required to sort by the numeric completion year stored in post meta.
-		'meta_key'       => 'completion_year', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Intentional sort by completion year.
-		'orderby'        => 'meta_value_num',
-		'order'          => 'DESC',
-		'no_found_rows'  => true,
+	array_merge(
+		simplejack_project_sort_args(),
+		array(
+			'post_type'      => 'project',
+			'posts_per_page' => 3,
+			'no_found_rows'  => true,
+		)
 	)
 );
-
 ?>
-
-<?php get_header(); ?>
-
 
 <section id="work">
 	<div class="container">
@@ -34,62 +29,7 @@ $project_query = new WP_Query(
 	if ( $project_query->have_posts() ) :
 		while ( $project_query->have_posts() ) :
 			$project_query->the_post();
-			$completion_year = get_field( 'completion_year' );
-			$project_summary = get_field( 'project_summary' );
-			$project_tags    = get_the_terms( get_the_ID(), 'post_tag' );
-			?>
-
-		<a
-			href="<?php echo esc_url( get_permalink() ); ?>"
-			class="work__item work-hover">
-
-			<?php if ( ! empty( $completion_year ) ) : ?>
-			<span class="work__date">
-				<?php echo esc_html( $completion_year ); ?>
-			</span>
-			<?php endif; ?>
-
-			<span class="work__content">
-
-			<span class="work__name">
-				<?php the_title(); ?>
-			</span>
-
-			<?php if ( ! empty( $project_summary ) ) : ?>
-				<span class="work__description">
-				<?php echo esc_html( $project_summary ); ?>
-				</span>
-			<?php endif; ?>
-
-			</span>
-
-			<?php
-			if ( ! is_wp_error( $project_tags ) && ! empty( $project_tags ) ) :
-
-				shuffle( $project_tags );
-				$random_tags = array_slice( $project_tags, 0, 4 );
-
-				?>
-
-			<span class="work__tags">
-				<?php foreach ( $random_tags as $index => $random_tag ) : ?>
-					<?php if ( $index > 0 ) : ?>
-					<span
-					class="work__separator"
-					aria-hidden="true">•</span>
-					<?php endif; ?>
-
-				<span class="work__tag">
-					<?php echo esc_html( $random_tag->name ); ?>
-				</span>
-				<?php endforeach; ?>
-			</span>
-
-			<?php endif; ?>
-
-		</a>
-
-			<?php
+			get_template_part( 'template-parts/project/work-item' );
 		endwhile;
 	else :
 		esc_html_e( 'Sorry, no work found.', 'simplejack' );
@@ -99,5 +39,3 @@ $project_query = new WP_Query(
 	?>
 	</div>
 </section>
-
-<?php get_footer(); ?>

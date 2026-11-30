@@ -16,7 +16,11 @@ $description = get_bloginfo( 'description', 'display' );
 	<?php endif; ?>
 
 	<?php if ( $site_title ) : ?>
-	<h1 class="site-title"><a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php echo esc_html( $site_title ); ?></a></h1>
+		<?php if ( is_front_page() ) : ?>
+			<h1 class="site-title"><a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php echo esc_html( $site_title ); ?></a></h1>
+		<?php else : ?>
+			<p class="site-title"><a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home"><?php echo esc_html( $site_title ); ?></a></p>
+		<?php endif; ?>
 	<?php endif; ?>
 
 	<?php if ( $description ) : ?>
