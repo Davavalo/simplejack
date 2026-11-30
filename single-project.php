@@ -69,6 +69,10 @@ while ( have_posts() ) :
 
 				the_content();
 				wp_link_pages();
+
+				if ( ! post_password_required() ) {
+					get_template_part( 'template-parts/project/galleries' );
+				}
 				?>
 			</div>
 		</div>

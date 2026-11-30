@@ -1,0 +1,45 @@
+.simplejack-gallery-row {
+  min-width: 0;
+  margin-block: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #c3c4c7;
+}
+
+.simplejack-gallery-row legend {
+  padding-inline: 0.25rem;
+  font-weight: 600;
+}
+
+.simplejack-gallery-fields,
+.simplejack-gallery-actions,
+.simplejack-gallery-thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.simplejack-gallery-fields {
+  align-items: end;
+}
+
+.simplejack-gallery-fields label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.simplejack-gallery-thumbnails:not(:empty),
+.simplejack-gallery-actions {
+  margin-block-start: 0.75rem;
+}
+
+.simplejack-gallery-thumbnails img {
+  width: 4rem;
+  height: 4rem;
+  border: 1px solid #dcdcde;
+  object-fit: contain;
+}
+
+.simplejack-gallery-media-frame .gallery-settings {
+  display: none;
+}

@@ -107,19 +107,3 @@ function simplejack_sort_project_archive( $query ) {
 	}
 }
 add_action( 'pre_get_posts', 'simplejack_sort_project_archive' );
-
-
-/**
- * Default classic project galleries to media file links for the image viewer.
- *
- * @param array $attributes Gallery shortcode attributes with defaults applied.
- * @return array Gallery attributes.
- */
-function simplejack_project_gallery_links( $attributes ) {
-	if ( is_singular( 'project' ) && '' === $attributes['link'] ) {
-		$attributes['link'] = 'file';
-	}
-
-	return $attributes;
-}
-add_filter( 'shortcode_atts_gallery', 'simplejack_project_gallery_links' );

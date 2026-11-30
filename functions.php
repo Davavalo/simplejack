@@ -164,6 +164,7 @@ require_once get_template_directory() . '/template-parts/contact/contact-form.ph
 // Load the project editor and starter pages.
 require_once get_template_directory() . '/inc/register-acf-custom-post.php';
 require_once get_template_directory() . '/inc/portfolio-fields.php';
+require_once get_template_directory() . '/inc/project-galleries.php';
 require_once get_template_directory() . '/inc/starter-content.php';
 require_once get_template_directory() . '/inc/theme-setup.php';
 
