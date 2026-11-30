@@ -2,290 +2,140 @@
 /**
  * Render and process the Simple Jack contact form.
  *
- * @package sj
+ * @package simplejack
  */
 
 /**
- * Render the Simple Jack contact form.
+ * Render the contact form shortcode.
  *
- * @return string Contact form HTML.
+ * @return string Form markup.
  */
 function simplejack_render_contact_form() {
+	$id = wp_unique_id( 'simplejack-form-' );
+
+	// This value only selects a feedback message.
+	$status = isset( $_GET['sj_contact'] ) && is_string( $_GET['sj_contact'] ) ? sanitize_key( wp_unslash( $_GET['sj_contact'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only status.
+
+	$messages = array(
+		'sent'    => __( 'Thanks. Your message was sent.', 'simplejack' ),
+		'invalid' => __( 'Check your name, email address, and message, then try again.', 'simplejack' ),
+		'expired' => __( 'The form session expired. Please try again.', 'simplejack' ),
+		'failed'  => __( 'Your message could not be sent. Please try again later.', 'simplejack' ),
+	);
+
 	ob_start();
-
-	$status = '';
-
-	// Display-only query parameter; it does not trigger a state change.
-	if ( isset( $_GET['status'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$status = sanitize_key( wp_unslash( $_GET['status'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only status; no state change.
-	}
-
-	if ( 'success' === $status ) {
-		echo '<div class="simplejack-success-msg">
-			Thank you! Your message has been sent.
-		</div>';
-	} elseif ( 'error' === $status ) {
-		echo '<div class="simplejack-error-msg">
-			Something went wrong. Please check your inputs and try again.
-		</div>';
-	}
 	?>
+	<div class="simplejack-contact" id="<?php echo esc_attr( $id ); ?>" tabindex="-1">
+		<?php if ( isset( $messages[ $status ] ) ) : ?>
+			<p class="<?php echo 'sent' === $status ? 'simplejack-success-msg' : 'simplejack-error-msg'; ?>" role="<?php echo 'sent' === $status ? 'status' : 'alert'; ?>">
+				<?php echo esc_html( $messages[ $status ] ); ?>
+			</p>
+		<?php endif; ?>
 
-	<form
-		action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
-		method="post"
-		class="simplejack-form-container"
-	>
-		<input
-			type="hidden"
-			name="action"
-			value="submit_simplejack_contact_form"
-		>
+		<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" class="simplejack-form-container">
+			<input type="hidden" name="action" value="submit_simplejack_contact_form">
+			<input type="hidden" name="simplejack_form_id" value="<?php echo esc_attr( $id ); ?>">
+			<input type="hidden" name="simplejack_form_nonce" value="<?php echo esc_attr( wp_create_nonce( 'simplejack_submit_form_action' ) ); ?>">
+			<input type="hidden" name="_wp_http_referer" value="<?php echo esc_attr( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Escaped here and validated by wp_get_referer(). ?>">
 
-		<?php
-		wp_nonce_field(
-			'simplejack_submit_form_action',
-			'simplejack_form_nonce'
-		);
-		?>
+			<div hidden>
+				<label for="<?php echo esc_attr( $id ); ?>-website"><?php esc_html_e( 'Leave this field empty', 'simplejack' ); ?></label>
+				<input type="text" id="<?php echo esc_attr( $id ); ?>-website" name="simplejack_honeypot" autocomplete="off" tabindex="-1">
+			</div>
 
-		<!-- Honeypot -->
-		<div class="simplejack-hidden-field" aria-hidden="true">
-			<label for="simplejack_honeypot">Leave this field empty</label>
-			<input
-				type="text"
-				id="simplejack_honeypot"
-				name="simplejack_honeypot"
-				value=""
-				tabindex="-1"
-				autocomplete="off"
-			>
-		</div>
+			<div class="simplejack-field-group">
+				<label for="<?php echo esc_attr( $id ); ?>-name"><?php esc_html_e( 'Name', 'simplejack' ); ?></label>
+				<input type="text" id="<?php echo esc_attr( $id ); ?>-name" name="simplejack_name" maxlength="100" autocomplete="name" required>
+			</div>
 
-		<div class="simplejack-field-group">
-			<label for="simplejack_name">
-				Your Name
-			</label>
-			<input
-				type="text"
-				id="simplejack_name"
-				name="simplejack_name"
-				maxlength="100"
-				autocomplete="name"
-				required
-			>
-		</div>
+			<div class="simplejack-field-group">
+				<label for="<?php echo esc_attr( $id ); ?>-email"><?php esc_html_e( 'Email', 'simplejack' ); ?></label>
+				<input type="email" id="<?php echo esc_attr( $id ); ?>-email" name="simplejack_email" maxlength="254" autocomplete="email" required>
+			</div>
 
-		<div class="simplejack-field-group">
-			<label for="simplejack_email">
-				Your Email
-			</label>
-			<input
-				type="email"
-				id="simplejack_email"
-				name="simplejack_email"
-				maxlength="254"
-				autocomplete="email"
-				required
-			>
-		</div>
+			<div class="simplejack-field-group">
+				<label for="<?php echo esc_attr( $id ); ?>-message"><?php esc_html_e( 'Message', 'simplejack' ); ?></label>
+				<textarea id="<?php echo esc_attr( $id ); ?>-message" name="simplejack_message" rows="6" maxlength="5000" required></textarea>
+			</div>
 
-		<div class="simplejack-field-group">
-			<label for="simplejack_message">
-				Your Message
-			</label>
-			<textarea
-				id="simplejack_message"
-				name="simplejack_message"
-				rows="6"
-				maxlength="5000"
-				required
-			></textarea>
-		</div>
-
-		<button
-			type="submit"
-			name="simplejack_submit"
-			class="simplejack-submit-btn"
-		>
-			Send Message
-		</button>
-	</form>
-
+			<button type="submit" class="button button--primary"><?php esc_html_e( 'Send message', 'simplejack' ); ?></button>
+		</form>
+	</div>
 	<?php
 	return ob_get_clean();
 }
-
-add_shortcode(
-	'simplejack_contact_form',
-	'simplejack_render_contact_form'
-);
+add_shortcode( 'simplejack_contact_form', 'simplejack_render_contact_form' );
 
 /**
- * Handle the Simple Jack contact form submission.
+ * Read one scalar value from the contact form request.
  *
- * @return void
+ * @param string $key POST field.
+ * @return string
  */
-function simplejack_handle_form_submission() {
-	/**
-	 * Determine where to send the user after submission.
-	 * Fall back to the homepage if no referrer is available.
-	 */
-	$redirect_url = wp_get_referer();
-
-	if ( ! $redirect_url ) {
-		$redirect_url = home_url( '/' );
-	}
-
-	/**
-	 * Verify the WordPress nonce.
-	 */
-	check_admin_referer(
-		'simplejack_submit_form_action',
-		'simplejack_form_nonce'
-	);
-
-	/**
-	 * Check the honeypot.
-	 *
-	 * Real users never see this field.
-	 * If it contains anything, treat the submission as spam.
-	 */
-	if ( ! empty( $_POST['simplejack_honeypot'] ) ) {
-		wp_safe_redirect(
-			add_query_arg(
-				'status',
-				'success',
-				$redirect_url
-			)
-		);
-		exit;
-	}
-
-	/**
-	 * Get and sanitize submitted values.
-	 *
-	 * WordPress slashes incoming request data,
-	 * so wp_unslash() comes before sanitization.
-	 */
-	$name = '';
-
-	if ( isset( $_POST['simplejack_name'] ) ) {
-		$name = sanitize_text_field(
-			wp_unslash( $_POST['simplejack_name'] )
-		);
-	}
-
-	$email = '';
-
-	if ( isset( $_POST['simplejack_email'] ) ) {
-		$email = sanitize_email(
-			wp_unslash( $_POST['simplejack_email'] )
-		);
-	}
-
-	$message = '';
-
-	if ( isset( $_POST['simplejack_message'] ) ) {
-		$message = sanitize_textarea_field(
-			wp_unslash( $_POST['simplejack_message'] )
-		);
-	}
-
-	/**
-	 * Validate required fields.
-	 */
-	if (
-		'' === $name
-		|| '' === $email
-		|| '' === $message
-		|| ! is_email( $email )
-	) {
-		wp_safe_redirect(
-			add_query_arg(
-				'status',
-				'error',
-				$redirect_url
-			)
-		);
-		exit;
-	}
-
-	/**
-	 * Validate reasonable length limits.
-	 */
-	if (
-		strlen( $name ) > 100
-		|| strlen( $email ) > 254
-		|| strlen( $message ) > 5000
-	) {
-		wp_safe_redirect(
-			add_query_arg(
-				'status',
-				'error',
-				$redirect_url
-			)
-		);
-		exit;
-	}
-
-	/**
-	 * Build the email.
-	 */
-	$to      = get_option( 'admin_email' );
-	$subject = 'New Contact Form Submission';
-	$body    = "You received a new message from your website.\n\n";
-	$body   .= 'Name: ' . $name . "\n";
-	$body   .= 'Email: ' . $email . "\n\n";
-	$body   .= "Message:\n";
-	$body   .= $message;
-
-	/**
-	 * Set the email headers.
-	 *
-	 * Reply-To allows you to hit "Reply" in your
-	 * email client and respond directly to the visitor.
-	 */
-	$headers = array(
-		'Content-Type: text/plain; charset=UTF-8',
-		'Reply-To: ' . $name . ' <' . $email . '>',
-	);
-
-	/**
-	 * Send the email through WordPress.
-	 *
-	 * Post SMTP will handle the actual delivery
-	 * if it is installed and configured.
-	 */
-	$mail_sent = wp_mail(
-		$to,
-		$subject,
-		$body,
-		$headers
-	);
-
-	/**
-	 * Redirect back with the result.
-	 */
-	wp_safe_redirect(
-		add_query_arg(
-			'status',
-			$mail_sent ? 'success' : 'error',
-			$redirect_url
-		)
-	);
-	exit;
+function simplejack_contact_input( $key ) {
+	// Callers validate the nonce before processing user text.
+	return isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? wp_unslash( $_POST[ $key ] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Callers sanitize according to field type.
 }
 
 /**
- * Handle submissions from logged-in and logged-out users.
+ * Send a validated message using WordPress's configured mail transport.
+ *
+ * @return string Feedback status.
  */
-add_action(
-	'admin_post_submit_simplejack_contact_form',
-	'simplejack_handle_form_submission'
-);
+function simplejack_send_contact_message() {
+	$nonce = sanitize_text_field( simplejack_contact_input( 'simplejack_form_nonce' ) );
+	if ( ! wp_verify_nonce( $nonce, 'simplejack_submit_form_action' ) ) {
+		return 'expired';
+	}
 
-add_action(
-	'admin_post_nopriv_submit_simplejack_contact_form',
-	'simplejack_handle_form_submission'
-);
+	if ( ! empty( $_POST['simplejack_honeypot'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce was verified above.
+		return 'sent';
+	}
+
+	$name    = sanitize_text_field( simplejack_contact_input( 'simplejack_name' ) );
+	$email   = trim( simplejack_contact_input( 'simplejack_email' ) );
+	$message = sanitize_textarea_field( simplejack_contact_input( 'simplejack_message' ) );
+
+	if (
+		! preg_match( '/\A.{1,100}\z/us', $name )
+		|| strlen( $email ) > 254
+		|| ! is_email( $email )
+		|| ! preg_match( '/\A.{1,5000}\z/us', $message )
+	) {
+		return 'invalid';
+	}
+
+	$sent = wp_mail(
+		get_option( 'admin_email' ),
+		__( 'New portfolio inquiry', 'simplejack' ),
+		"Name: $name\nEmail: $email\n\n$message",
+		array( 'Reply-To: ' . $email )
+	);
+
+	return $sent ? 'sent' : 'failed';
+}
+
+/**
+ * Process the submission and redirect back to the form with feedback.
+ */
+function simplejack_handle_form_submission() {
+	if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] ) {
+		wp_die( esc_html__( 'Use the contact form to send a message.', 'simplejack' ), '', array( 'response' => 405 ) );
+	}
+
+	$status  = simplejack_send_contact_message();
+	$contact = simplejack_portfolio_page( 'contact' );
+	$url     = wp_get_referer();
+	$url     = $url ? $url : ( $contact ? get_permalink( $contact ) : home_url( '/' ) );
+	$url     = preg_replace( '/#.*$/', '', $url );
+	$id      = sanitize_key( simplejack_contact_input( 'simplejack_form_id' ) );
+
+	if ( preg_match( '/^simplejack-form-\d+$/D', $id ) ) {
+		$url .= '#' . $id;
+	}
+
+	wp_safe_redirect( add_query_arg( 'sj_contact', $status, $url ), 303 );
+	exit;
+}
+add_action( 'admin_post_submit_simplejack_contact_form', 'simplejack_handle_form_submission' );
+add_action( 'admin_post_nopriv_submit_simplejack_contact_form', 'simplejack_handle_form_submission' );

@@ -1,33 +1,32 @@
 <?php
 /**
- * The project post type archive page template.
+ * The Work archive.
  *
- * @package sj
+ * @package simplejack
  */
 
 get_header();
 ?>
 
-<section id="work">
+<section id="work" class="work-archive">
 	<div class="container">
-	<header class="work__header">
-		<h1 class="work__title">All Work</h1>
-		<p class="work__subtitle">
-		A collection of all my work.
-		</p>
-	</header>
-	<?php
-	if ( have_posts() ) :
-		while ( have_posts() ) :
-			the_post();
-			get_template_part( 'template-parts/project/work-item' );
-		endwhile;
-		the_posts_pagination();
-	else :
-		esc_html_e( 'Sorry, no work found.', 'simplejack' );
-	endif;
+		<header class="work__header">
+			<h1 class="page_title"><?php esc_html_e( 'Work', 'simplejack' ); ?></h1>
+		</header>
 
-	?>
+		<?php if ( have_posts() ) : ?>
+			<div class="work__list">
+				<?php
+				while ( have_posts() ) :
+					the_post();
+					get_template_part( 'template-parts/project/work-item' );
+				endwhile;
+				?>
+			</div>
+			<?php the_posts_pagination(); ?>
+		<?php else : ?>
+			<p class="page_subtitle"><?php esc_html_e( 'No projects have been published yet.', 'simplejack' ); ?></p>
+		<?php endif; ?>
 	</div>
 </section>
 

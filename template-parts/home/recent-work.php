@@ -1,11 +1,11 @@
 <?php
 /**
- * The recent work section for the homepage.
+ * Selected work on the homepage.
  *
  * @package simplejack
  */
 
-$project_query = new WP_Query(
+$projects = new WP_Query(
 	array_merge(
 		simplejack_project_sort_args(),
 		array(
@@ -15,27 +15,27 @@ $project_query = new WP_Query(
 		)
 	)
 );
+
+if ( ! $projects->have_posts() ) {
+	return;
+}
 ?>
 
-<section id="work">
+<section id="work" class="home-work">
 	<div class="container">
-	<header class="work__header">
-		<h2 class="work__title">Recent Work</h2>
-		<p class="work__subtitle">
-		Here's what I've been working on lately.
-		</p>
-	</header>
-	<?php
-	if ( $project_query->have_posts() ) :
-		while ( $project_query->have_posts() ) :
-			$project_query->the_post();
-			get_template_part( 'template-parts/project/work-item' );
-		endwhile;
-	else :
-		esc_html_e( 'Sorry, no work found.', 'simplejack' );
-	endif;
+		<header class="work__header">
+			<h2 class="work__title"><?php esc_html_e( 'Selected work', 'simplejack' ); ?></h2>
+			<a href="<?php echo esc_url( get_post_type_archive_link( 'project' ) ); ?>"><?php esc_html_e( 'All work', 'simplejack' ); ?> <span aria-hidden="true">&rarr;</span></a>
+		</header>
 
-	wp_reset_postdata();
-	?>
+		<div class="work__list">
+			<?php
+			while ( $projects->have_posts() ) :
+				$projects->the_post();
+				get_template_part( 'template-parts/project/work-item', null, array( 'is_home_section' => true ) );
+			endwhile;
+			wp_reset_postdata();
+			?>
+		</div>
 	</div>
 </section>

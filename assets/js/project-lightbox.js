@@ -36,6 +36,10 @@
     }
 
     let trigger = image.closest("a");
+    if (trigger && !trigger.hasAttribute("href")) {
+      continue;
+    }
+
     if (trigger && !trigger.hasAttribute("data-project-image")) {
       const path = new URL(trigger.href).pathname;
       if (trigger.target || trigger.hasAttribute("download") ||

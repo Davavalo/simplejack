@@ -14,7 +14,7 @@
 
 		<p class="copyright">
 		&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?>
-		<?php echo esc_html( get_bloginfo( 'name' ) ); ?>.
+		<?php echo esc_html( get_bloginfo( 'name' ) ); ?>
 		</p>
 
 		<?php if ( has_nav_menu( 'footer' ) ) : ?>
@@ -39,6 +39,7 @@
 
 		<?php endif; ?>
 
+		<a href="#masthead"><?php esc_html_e( 'Back to top', 'simplejack' ); ?> <span aria-hidden="true">&uarr;</span></a>
 	</div>
 </footer>
 

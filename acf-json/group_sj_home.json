@@ -16,7 +16,7 @@
         "class": "",
         "id": ""
       },
-      "default_value": "Pensacola, FL",
+      "default_value": "",
       "maxlength": "",
       "allow_in_bindings": 0,
       "placeholder": "",
@@ -37,7 +37,7 @@
         "class": "",
         "id": ""
       },
-      "default_value": "TPC Studios",
+      "default_value": "",
       "maxlength": "",
       "allow_in_bindings": 0,
       "placeholder": "",
@@ -58,7 +58,7 @@
         "class": "",
         "id": ""
       },
-      "default_value": "Art Director",
+      "default_value": "",
       "maxlength": "",
       "allow_in_bindings": 0,
       "placeholder": "",
@@ -79,7 +79,7 @@
         "class": "",
         "id": ""
       },
-      "default_value": "Art Director creating cohesive and impactful campaigns.",
+      "default_value": "",
       "maxlength": "",
       "allow_in_bindings": 0,
       "placeholder": "",
@@ -100,7 +100,7 @@
         "class": "",
         "id": ""
       },
-      "default_value": "I bring ideas to life for businesses, agencies, and nonprofits ensuring every campaign feels intentional from start to finish.",
+      "default_value": "",
       "maxlength": "",
       "rows": "",
       "placeholder": "",

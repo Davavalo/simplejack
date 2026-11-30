@@ -10,6 +10,7 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 
+	$project_title   = get_the_title();
 	$completion_year = get_post_meta( get_the_ID(), 'completion_year', true );
 	$project_summary = get_post_meta( get_the_ID(), 'project_summary', true );
 	$project_role    = get_post_meta( get_the_ID(), 'project_role', true );
@@ -18,7 +19,7 @@ while ( have_posts() ) :
 	$hero_url        = get_the_post_thumbnail_url( get_the_ID(), 'full' );
 	?>
 
-	<article id="post-<?php the_ID(); ?>" tabindex="-1" <?php post_class( 'project' ); ?>>
+	<article id="post-<?php the_ID(); ?>" <?php post_class( 'project' ); ?>>
 		<?php if ( $hero_url && ! post_password_required() ) : ?>
 			<div class="project__hero">
 				<div class="container">
@@ -34,7 +35,7 @@ while ( have_posts() ) :
 				<a href="<?php echo esc_url( $archive_url ); ?>" class="project__back-link">
 					&larr; <?php esc_html_e( 'All Work', 'simplejack' ); ?>
 				</a>
-				<h1 class="project__title"><?php the_title(); ?></h1>
+				<h1 class="project__title"><?php echo esc_html( $project_title ? $project_title : __( 'Untitled project', 'simplejack' ) ); ?></h1>
 
 				<?php if ( ! post_password_required() && ( $completion_year || $project_role || is_array( $project_tags ) ) ) : ?>
 					<dl class="project__details">
@@ -70,7 +71,6 @@ while ( have_posts() ) :
 				wp_link_pages();
 				?>
 			</div>
-			<p class="project__bottom"><a href="#post-<?php the_ID(); ?>"><?php esc_html_e( 'Back to top', 'simplejack' ); ?> &uarr;</a></p>
 		</div>
 
 		<?php
