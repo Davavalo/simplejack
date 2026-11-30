@@ -1,101 +1,32 @@
 <?php
 /**
- * The project post type archive page template.
+ * The Work archive.
  *
- * @package sj
+ * @package simplejack
  */
 
-$project_query = new WP_Query(
-	array(
-		'post_type'      => 'project',
-		'posts_per_page' => 25,
-		// Required to sort by the numeric completion year stored in post meta.
-		'meta_key'       => 'completion_year', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Intentional sort by completion year.
-		'orderby'        => 'meta_value_num',
-		'order'          => 'DESC',
+get_header();
+?>
 
-		'no_found_rows'  => true,
-	)
-);
-
-get_header(); ?>
-
-
-<section id="work">
+<section id="work" class="work-archive">
 	<div class="container">
-	<header class="work__header">
-		<h2 class="work__title">All Work</h2>
-		<p class="work__subtitle">
-		A collection of all my work.
-		</p>
-	</header>
-	<?php
-	if ( $project_query->have_posts() ) :
-		while ( $project_query->have_posts() ) :
-			$project_query->the_post();
-			$completion_year = get_field( 'completion_year' );
-			$project_summary = get_field( 'project_summary' );
-			$project_tags    = get_the_terms( get_the_ID(), 'post_tag' );
-			?>
+		<header class="work__header">
+			<h1 class="page_title"><?php esc_html_e( 'Work', 'simplejack' ); ?></h1>
+		</header>
 
-		<a
-			href="<?php echo esc_url( get_permalink() ); ?>"
-			class="work__item work-hover">
-
-			<?php if ( ! empty( $completion_year ) ) : ?>
-			<span class="work__date">
-				<?php echo esc_html( $completion_year ); ?>
-			</span>
-			<?php endif; ?>
-
-			<span class="work__content">
-
-			<span class="work__name">
-				<?php the_title(); ?>
-			</span>
-
-			<?php if ( ! empty( $project_summary ) ) : ?>
-				<span class="work__description">
-				<?php echo esc_html( $project_summary ); ?>
-				</span>
-			<?php endif; ?>
-
-			</span>
-
-			<?php
-			if ( ! is_wp_error( $project_tags ) && ! empty( $project_tags ) ) :
-
-				shuffle( $project_tags );
-				$random_tags = array_slice( $project_tags, 0, 4 );
-
+		<?php if ( have_posts() ) : ?>
+			<div class="work__list">
+				<?php
+				while ( have_posts() ) :
+					the_post();
+					get_template_part( 'template-parts/project/work-item' );
+				endwhile;
 				?>
-
-			<span class="work__tags">
-				<?php foreach ( $random_tags as $index => $random_tag ) : ?>
-					<?php if ( $index > 0 ) : ?>
-					<span
-					class="work__separator"
-					aria-hidden="true">•</span>
-					<?php endif; ?>
-
-				<span class="work__tag">
-					<?php echo esc_html( $random_tag->name ); ?>
-				</span>
-				<?php endforeach; ?>
-			</span>
-
-			<?php endif; ?>
-
-		</a>
-
-			<?php
-		endwhile;
-	else :
-		esc_html_e( 'Sorry, no work found.', 'simplejack' );
-	endif;
-
-	wp_reset_postdata();
-	?>
+			</div>
+			<?php the_posts_pagination(); ?>
+		<?php else : ?>
+			<p class="page_subtitle"><?php esc_html_e( 'No projects have been published yet.', 'simplejack' ); ?></p>
+		<?php endif; ?>
 	</div>
 </section>
 

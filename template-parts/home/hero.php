@@ -1,133 +1,52 @@
 <?php
 /**
- * The hero section for the homepage.
+ * The introductory section for the homepage.
  *
  * @package simplejack
  */
 
-// Exit if accessed directly.
-if ( ! defined( 'ABSPATH' ) ) {
-	exit;
-}
+$home_id = (int) get_option( 'page_on_front' );
+$contact = simplejack_portfolio_page( 'contact' );
+$details = array();
+$title   = '';
+$intro   = '';
 
-// Get Urls for Work and Contact Pages.
-$work_page    = get_page_by_path( 'work' );
-$contact_page = get_page_by_path( 'contact' );
-
-$work_url    = $work_page ? get_permalink( $work_page ) : home_url( '/work/' );
-$contact_url = $contact_page ? get_permalink( $contact_page ) : home_url( '/contact/' );
-
-
-// Fallback content.
-	$current_location = 'New York, NY';
-	$current_job      = 'Slant';
-	$current_role     = 'Software Developer';
-	$hero_title       = 'I design and build interfaces that hold up under real use.';
-	$hero_description = 'Product design & frontend engineering — based on the work below, not a list of buzzwords.';
-
-// Override fallback content with ACF values when available.
-if ( function_exists( 'get_field' ) ) {
-	$acf_current_location = get_field( 'current_location' );
-	$acf_current_job      = get_field( 'current_job' );
-	$acf_current_role     = get_field( 'current_role' );
-	$acf_hero_title       = get_field( 'hero_title' );
-	$acf_hero_description = get_field( 'hero_description' );
-
-	if ( null !== $acf_current_location ) {
-		$current_location = $acf_current_location;
-	}
-
-	if ( null !== $acf_current_job ) {
-		$current_job = $acf_current_job;
-	}
-
-	if ( null !== $acf_current_role ) {
-		$current_role = $acf_current_role;
-	}
-
-	if ( ! empty( $acf_hero_title ) ) {
-		$hero_title = $acf_hero_title;
-	}
-
-	if ( ! empty( $acf_hero_description ) ) {
-		$hero_description = $acf_hero_description;
-	}
-}
-
-$hero_subtitle = '';
-
-if ( $current_job && $current_role && $current_location ) {
-
-	$hero_subtitle = sprintf(
-		'%s at %s. Located in %s.',
-		$current_role,
-		$current_job,
-		$current_location
-	);
-
-} elseif ( $current_job && $current_role ) {
-
-	$hero_subtitle = sprintf(
-		'%s at %s.',
-		$current_role,
-		$current_job
-	);
-
-} elseif ( $current_job && $current_location ) {
-
-	$hero_subtitle = sprintf(
-		'Currently at %s. Located in %s.',
-		$current_job,
-		$current_location
-	);
-
-} elseif ( $current_role && $current_location ) {
-
-	$hero_subtitle = sprintf(
-		'%s. Located in %s.',
-		$current_role,
-		$current_location
-	);
-
-} elseif ( $current_job ) {
-
-	$hero_subtitle = sprintf(
-		'Currently at %s',
-		$current_job
-	);
-
-} elseif ( $current_role ) {
-
-	$hero_subtitle = $current_role;
-
-} elseif ( $current_location ) {
-
-	$hero_subtitle = sprintf(
-		'Located in %s',
-		$current_location
-	);
+if ( is_page() && $home_id === get_the_ID() ) {
+	$role    = get_post_meta( $home_id, 'current_role', true );
+	$job     = get_post_meta( $home_id, 'current_job', true );
+	$place   = get_post_meta( $home_id, 'current_location', true );
+	$details = array_filter( array( $role, $job, $place ) );
+	$title   = get_post_meta( $home_id, 'hero_title', true );
+	$intro   = get_post_meta( $home_id, 'hero_description', true );
 }
 ?>
 
 <section id="hero">
 	<div class="container">
+		<?php if ( $details ) : ?>
+			<p class="hero__subtitle"><?php echo esc_html( implode( ' · ', $details ) ); ?></p>
+		<?php endif; ?>
 
-		<p class="hero__subtitle">
-			<?php echo esc_html( $hero_subtitle ); ?>
-		</p>
+		<h1 class="hero__title"><?php echo esc_html( $title ? $title : __( 'Graphic design and art direction.', 'simplejack' ) ); ?></h1>
 
-		<h2 class="hero__title">
-			<?php echo esc_html( $hero_title ); ?>
-		</h2>
-
-		<p class="hero__description">
-			<?php echo esc_html( $hero_description ); ?>
-		</p>
+		<?php if ( is_page() && '' !== trim( get_the_content() ) ) : ?>
+			<div class="hero__description entry-content">
+				<?php the_content(); ?>
+				<?php wp_link_pages(); ?>
+			</div>
+		<?php else : ?>
+			<p class="hero__description">
+				<?php echo esc_html( $intro ? $intro : __( 'Visual identities, editorial design, and campaigns for print and digital.', 'simplejack' ) ); ?>
+			</p>
+		<?php endif; ?>
 
 		<div class="hero__cta">
-			<a href="/work" class="button button--primary">View the Work &rarr;</a>
-			<a href="/contact" class="button button--secondary">Get in Touch</a>
+			<a href="<?php echo esc_url( get_post_type_archive_link( 'project' ) ); ?>" class="button button--primary">
+				<?php esc_html_e( 'View the work', 'simplejack' ); ?> <span aria-hidden="true">&rarr;</span>
+			</a>
+			<?php if ( $contact ) : ?>
+				<a href="<?php echo esc_url( get_permalink( $contact ) ); ?>" class="button button--secondary"><?php esc_html_e( 'Get in touch', 'simplejack' ); ?></a>
+			<?php endif; ?>
 		</div>
-
 	</div>
 </section>

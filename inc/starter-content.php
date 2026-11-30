@@ -1,184 +1,55 @@
 <?php
 /**
- * Create Simple Jack starter content.
+ * Starter pages for a fresh WordPress install.
  *
- * @package sj
- * @since Simple Jack 1.0
+ * @package simplejack
  */
 
 /**
- * Create Simple Jack starter content.
- *
- * @return void
+ * Create the pages used by the portfolio navigation on a fresh site.
  */
 function simple_jack_create_starter_content() {
+	$setup = get_option( 'simple_jack_initialized' );
 
-	if ( get_option( 'simple_jack_initialized' ) ) {
+	if ( ( 'pending' !== $setup && ( $setup || ! get_option( 'fresh_site' ) ) ) || get_option( 'page_on_front' ) ) {
 		return;
 	}
 
-	/**
-	 * Create Home page.
-	 */
-	$home_id = wp_insert_post(
-		array(
-			'post_title'  => 'Home',
-			'post_name'   => 'home',
-			'post_type'   => 'page',
-			'post_status' => 'publish',
-		)
+	update_option( 'simple_jack_initialized', 'pending' );
+
+	$home_id = 0;
+	$pages   = array(
+		'home'    => array( __( 'Home', 'simplejack' ), 'default' ),
+		'about'   => array( __( 'About', 'simplejack' ), 'about-page.php' ),
+		'contact' => array( __( 'Contact', 'simplejack' ), 'contact-page.php' ),
 	);
 
-	/**
-	 * Create About page.
-	 */
-	$about_id = wp_insert_post(
-		array(
-			'post_title'  => 'About',
-			'post_name'   => 'about',
-			'post_type'   => 'page',
-			'post_status' => 'publish',
-		)
-	);
+	foreach ( $pages as $slug => list( $title, $template ) ) {
+		$page = get_page_by_path( $slug );
+		$id   = $page ? $page->ID : wp_insert_post(
+			array(
+				'post_title'    => $title,
+				'post_name'     => $slug,
+				'post_type'     => 'page',
+				'post_status'   => 'publish',
+				'page_template' => $template,
+			),
+			true
+		);
 
-	/**
-	 * Create Contact page.
-	 */
-	$contact_id = wp_insert_post(
-		array(
-			'post_title'  => 'Contact',
-			'post_name'   => 'contact',
-			'post_type'   => 'page',
-			'post_status' => 'publish',
-		)
-	);
+		if ( is_wp_error( $id ) ) {
+			return;
+		}
 
-	/**
-	 * Stop if any page failed to create.
-	 */
-	if (
-		is_wp_error( $home_id )
-		|| is_wp_error( $about_id )
-		|| is_wp_error( $contact_id )
-	) {
-		return;
+		if ( 'home' === $slug && 'publish' === get_post_status( $id ) ) {
+			$home_id = $id;
+		}
 	}
 
-	/**
-	 * Assign templates.
-	 */
-	update_post_meta( $home_id, '_wp_page_template', 'front-page.php' );
-	update_post_meta( $about_id, '_wp_page_template', 'about-page.php' );
-	update_post_meta( $contact_id, '_wp_page_template', 'contact-page.php' );
+	if ( $home_id ) {
+		update_option( 'page_on_front', $home_id );
+		update_option( 'show_on_front', 'page' );
+	}
 
-	/**
-	 * Set Home as the static front page.
-	 */
-	update_option( 'show_on_front', 'page' );
-	update_option( 'page_on_front', $home_id );
-
-	/**
-	 * Create menus.
-	 */
-	simple_jack_create_menus();
-
-	/**
-	 * Mark Simple Jack as initialized.
-	 */
 	update_option( 'simple_jack_initialized', true );
-}
-
-/**
- * Create Simple Jack starter menus.
- *
- * @return void
- */
-function simple_jack_create_menus() {
-
-	/**
-	 * Create the Primary menu.
-	 */
-	$primary_menu_id = wp_create_nav_menu( 'Primary Menu' );
-
-	if ( ! is_wp_error( $primary_menu_id ) ) {
-
-		/**
-		 * Add Work archive.
-		 */
-		wp_update_nav_menu_item(
-			$primary_menu_id,
-			0,
-			array(
-				'menu-item-title'  => 'Work',
-				'menu-item-url'    => home_url( '/work/' ),
-				'menu-item-status' => 'publish',
-			)
-		);
-
-		/**
-		 * Add About page.
-		 */
-		$about_id = get_page_by_path( 'about' );
-
-		if ( $about_id ) {
-			wp_update_nav_menu_item(
-				$primary_menu_id,
-				0,
-				array(
-					'menu-item-title'     => 'About',
-					'menu-item-object'    => 'page',
-					'menu-item-object-id' => $about_id->ID,
-					'menu-item-type'      => 'post_type',
-					'menu-item-status'    => 'publish',
-				)
-			);
-		}
-
-		/**
-		 * Add Contact page.
-		 */
-		$contact_id = get_page_by_path( 'contact' );
-
-		if ( $contact_id ) {
-			wp_update_nav_menu_item(
-				$primary_menu_id,
-				0,
-				array(
-					'menu-item-title'     => 'Contact',
-					'menu-item-object'    => 'page',
-					'menu-item-object-id' => $contact_id->ID,
-					'menu-item-type'      => 'post_type',
-					'menu-item-status'    => 'publish',
-				)
-			);
-		}
-
-		/**
-		 * Assign menu to theme location.
-		 */
-		$locations            = get_theme_mod( 'nav_menu_locations', array() );
-		$locations['primary'] = $primary_menu_id;
-		set_theme_mod( 'nav_menu_locations', $locations );
-	}
-
-	/**
-	 * Create the Footer menu.
-	 */
-	$footer_menu_id = wp_create_nav_menu( 'Footer Menu' );
-
-	if ( ! is_wp_error( $footer_menu_id ) ) {
-		wp_update_nav_menu_item(
-			$footer_menu_id,
-			0,
-			array(
-				'menu-item-title'  => 'LinkedIn',
-				'menu-item-url'    => 'https://www.linkedin.com/',
-				'menu-item-status' => 'publish',
-			)
-		);
-
-		$locations           = get_theme_mod( 'nav_menu_locations', array() );
-		$locations['footer'] = $footer_menu_id;
-		set_theme_mod( 'nav_menu_locations', $locations );
-	}
 }

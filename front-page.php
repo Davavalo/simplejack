@@ -2,36 +2,25 @@
 /**
  * The front page template.
  *
- * @package sj
+ * @package simplejack
  */
 
 get_header();
 
-if ( have_posts() ) :
+if ( is_page() && have_posts() ) {
+	the_post();
+}
 
-	while ( have_posts() ) :
-
-		the_post();
-
-		get_template_part( 'template-parts/home/hero' );
-		get_template_part( 'template-parts/home/recent-work' );
-
-	endwhile;
-
-else :
-
+if ( is_page() && post_password_required() ) {
 	?>
-
-	<section id="error">
-		<div class="container">
-			<p style="text-align: center;">
-				<?php esc_html_e( 'No homepage exists. Open the customize menu and change the homepage settings to get started.', 'simplejack' ); ?>
-			</p>
-		</div>
-	</section>
-
+	<div class="container page-shell">
+		<?php the_title( '<h1 class="page_title">', '</h1>' ); ?>
+		<?php the_content(); ?>
+	</div>
 	<?php
-
-endif;
+} else {
+	get_template_part( 'template-parts/home/hero' );
+	get_template_part( 'template-parts/home/recent-work' );
+}
 
 get_footer();

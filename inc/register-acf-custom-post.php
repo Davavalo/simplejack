@@ -63,3 +63,47 @@ add_action(
 		);
 	}
 );
+
+/**
+ * Sort projects by completion year while including projects with missing metadata.
+ *
+ * @return array Project query arguments.
+ */
+function simplejack_project_sort_args() {
+	return array(
+		// The NOT EXISTS join matches only year metadata, so undated projects sort after dated ones.
+		'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Required to include and sort optional year metadata.
+			'relation'     => 'OR',
+			'project_year' => array(
+				'key'     => 'completion_year',
+				'compare' => 'NOT EXISTS',
+				'type'    => 'NUMERIC',
+			),
+			array(
+				'key'     => 'completion_year',
+				'compare' => 'EXISTS',
+			),
+		),
+		'orderby'    => array(
+			'project_year' => 'DESC',
+			'date'         => 'DESC',
+			'ID'           => 'DESC',
+		),
+	);
+}
+
+/**
+ * Apply the portfolio sort to the main Work archive query.
+ *
+ * @param WP_Query $query Current query.
+ */
+function simplejack_sort_project_archive( $query ) {
+	if ( is_admin() || ! $query->is_main_query() || ! $query->is_post_type_archive( 'project' ) ) {
+		return;
+	}
+
+	foreach ( simplejack_project_sort_args() as $key => $value ) {
+		$query->set( $key, $value );
+	}
+}
+add_action( 'pre_get_posts', 'simplejack_sort_project_archive' );

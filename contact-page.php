@@ -2,39 +2,33 @@
 /**
  * Template Name: Contact Page
  *
- * @package sj
+ * @package simplejack
  */
 
-?>
+get_header();
 
+while ( have_posts() ) :
+	the_post();
+	$content = get_the_content();
+	?>
 
+	<article class="container page-shell" id="contact">
+		<?php the_title( '<h1 class="page_title">', '</h1>' ); ?>
 
-<?php get_header(); ?>
+		<div class="entry-content">
+			<?php if ( post_password_required() || '' !== trim( $content ) ) : ?>
+				<?php the_content(); ?>
+				<?php wp_link_pages(); ?>
+			<?php else : ?>
+				<p><?php esc_html_e( 'Tell me a little about your project.', 'simplejack' ); ?></p>
+			<?php endif; ?>
 
-<?php if ( have_posts() ) : ?>
-	<?php
-	while ( have_posts() ) :
-		the_post();
-		?>
-
-	<section id="contact">
-
-		<div class="container">
-		<p class="page_eyebrow">
-			<?php the_title(); ?>
-		</p>
-
-		<h1 class="page_title">
-			Have a project in mind?
-		</h1>
-		<p class="page_subtitle">
-			Let's talk about it.
-		</p>
-		<?php echo do_shortcode( '[simplejack_contact_form]' ); ?>
+			<?php if ( ! post_password_required() && ! has_shortcode( $content, 'simplejack_contact_form' ) ) : ?>
+				<?php echo do_shortcode( '[simplejack_contact_form]' ); ?>
+			<?php endif; ?>
 		</div>
+	</article>
+	<?php
+endwhile;
 
-	</section>
-	<?php endwhile; ?>
-<?php endif; ?>
-
-<?php get_footer(); ?>
+get_footer();

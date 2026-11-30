@@ -16,54 +16,33 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return void
  */
 function simplejack_scripts() {
-	wp_enqueue_style(
-		'simplejack-style',
-		get_stylesheet_uri(),
-		array(),
-		filemtime( get_stylesheet_directory() . '/style.css' )
+	$styles = array(
+		'resets'     => '/assets/css/resets.css',
+		'globals'    => '/assets/css/globals.css',
+		'components' => '/assets/css/components.css',
+		'pages'      => '/assets/css/pages.css',
 	);
 
-	wp_enqueue_style(
-		'simplejack-resets',
-		get_theme_file_uri( '/assets/css/resets.css' ),
-		array(),
-		filemtime( get_theme_file_path( '/assets/css/resets.css' ) )
-	);
+	$dependencies = array();
+	foreach ( $styles as $name => $path ) {
+		$handle = 'simplejack-' . $name;
+		wp_enqueue_style( $handle, get_theme_file_uri( $path ), $dependencies, filemtime( get_theme_file_path( $path ) ) );
+		$dependencies = array( $handle );
+	}
 
-	wp_enqueue_style(
-		'simplejack-components',
-		get_theme_file_uri( '/assets/css/components.css' ),
-		array(),
-		filemtime( get_theme_file_path( '/assets/css/components.css' ) )
-	);
+	wp_enqueue_style( 'simplejack-style', get_stylesheet_uri(), $dependencies, wp_get_theme()->get( 'Version' ) );
 
-	wp_enqueue_style(
-		'simplejack-globals',
-		get_theme_file_uri( '/assets/css/globals.css' ),
-		array(),
-		filemtime( get_theme_file_path( '/assets/css/globals.css' ) )
-	);
-
-	wp_enqueue_style(
-		'simplejack-pages',
-		get_theme_file_uri( '/assets/css/pages.css' ),
-		array(),
-		filemtime( get_theme_file_path( '/assets/css/pages.css' ) )
-	);
+	if ( is_singular( 'project' ) ) {
+		wp_enqueue_script(
+			'simplejack-project-lightbox',
+			get_theme_file_uri( '/assets/js/project-lightbox.js' ),
+			array(),
+			filemtime( get_theme_file_path( '/assets/js/project-lightbox.js' ) ),
+			true
+		);
+	}
 }
 add_action( 'wp_enqueue_scripts', 'simplejack_scripts' );
-
-/**
- * Remove unnecessary WordPress block editor menu items.
- *
- * @return void
- */
-function remove_wp_block_menu() {
-	// Remove the pattern and font library menus.
-	remove_submenu_page( 'themes.php', 'site-editor.php?p=/pattern' );
-	remove_submenu_page( 'themes.php', 'font-library.php' );
-}
-add_action( 'admin_init', 'remove_wp_block_menu' );
 
 if ( ! function_exists( 'simplejack_setup' ) ) {
 	/**
@@ -98,7 +77,6 @@ if ( ! function_exists( 'simplejack_setup' ) ) {
 
 		// Add support for post thumbnails on posts and pages.
 		add_theme_support( 'post-thumbnails' );
-		set_post_thumbnail_size();
 
 		// Register the default menu locations.
 		register_nav_menus(
@@ -149,16 +127,27 @@ if ( ! function_exists( 'simplejack_setup' ) ) {
 add_action( 'after_setup_theme', 'simplejack_setup' );
 
 /**
- * Add a custom class to menu links.
+ * Update menu link attributes and resolve legacy Work URLs.
  *
  * Use the `link_class` argument with wp_nav_menu().
  *
  * @param array    $atts  The HTML attributes applied to the menu item's anchor element.
- * @param WP_Post  $_item The current menu item object.
+ * @param WP_Post  $item  The current menu item object.
  * @param stdClass $args  An object of wp_nav_menu() arguments.
  * @return array
  */
-function add_menu_link_class( $atts, $_item, $args ) {
+function simplejack_menu_link_class( $atts, $item, $args ) {
+	if (
+		'primary' === $args->theme_location
+		&& 'custom' === $item->type
+		&& untrailingslashit( $item->url ) === home_url( '/work' )
+	) {
+		$atts['href'] = get_post_type_archive_link( 'project' );
+		if ( is_post_type_archive( 'project' ) ) {
+			$atts['aria-current'] = 'page';
+		}
+	}
+
 	if ( ! empty( $args->link_class ) ) {
 		$atts['class'] = trim(
 			( $atts['class'] ?? '' ) . ' ' . $args->link_class
@@ -167,13 +156,39 @@ function add_menu_link_class( $atts, $_item, $args ) {
 
 	return $atts;
 }
-add_filter( 'nav_menu_link_attributes', 'add_menu_link_class', 10, 3 );
+add_filter( 'nav_menu_link_attributes', 'simplejack_menu_link_class', 10, 3 );
 
 // Load the contact form.
 require_once get_template_directory() . '/template-parts/contact/contact-form.php';
 
-// Load theme setup dependencies and configuration.
-require_once get_template_directory() . '/inc/plugin-dependencies.php';
+// Load the project editor and starter pages.
 require_once get_template_directory() . '/inc/register-acf-custom-post.php';
+require_once get_template_directory() . '/inc/portfolio-fields.php';
+require_once get_template_directory() . '/inc/project-galleries.php';
 require_once get_template_directory() . '/inc/starter-content.php';
 require_once get_template_directory() . '/inc/theme-setup.php';
+
+
+/**
+ * Look up the published About or Contact page for portfolio links.
+ *
+ * @param string $slug The page slug.
+ * @return WP_Post|null Published page if present.
+ */
+function simplejack_portfolio_page( $slug ) {
+	$page = get_page_by_path( $slug );
+	if ( $page && 'publish' === $page->post_status ) {
+		return $page;
+	}
+
+	$pages = get_posts(
+		array(
+			'post_type'      => 'page',
+			'posts_per_page' => 1,
+			'meta_key'       => '_wp_page_template', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Match the portfolio page template.
+			'meta_value'     => $slug . '-page.php', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Match the portfolio page template.
+		)
+	);
+
+	return $pages[0] ?? null;
+}
